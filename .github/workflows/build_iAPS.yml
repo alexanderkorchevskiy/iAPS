@@ -93,36 +93,21 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Available Xcode versions:"
-          ls -d /Applications/Xcode*.app
+          echo "Checking installed Xcode..."
 
-          # Use the installed Xcode
-    XCODE="/Applications/Xcode.app"
+          XCODE="/Applications/Xcode.app"
 
-    if [ ! -d "$XCODE" ]; then
-      echo "::error::Xcode.app not found"
-      exit 1
-    fi
+          if [ ! -d "$XCODE" ]; then
+            echo "::error::Xcode.app not found at $XCODE"
+            echo "Installed Xcode applications:"
+            ls -ld /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
 
-    sudo xcode-select --switch "$XCODE/Contents/Developer"
+          sudo xcode-select --switch "$XCODE/Contents/Developer"
 
           echo "Active Xcode:"
           xcodebuild -version
-
-          VERSION=$(xcodebuild -version | awk '/^Xcode / {print $2}')
-
-          if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
-            echo "::error::Unexpected Xcode version: $VERSION"
-            exit 1
-          fi
-
-          MAJOR="${BASH_REMATCH[1]}"
-          MINOR="${BASH_REMATCH[2]}"
-
-          if (( MAJOR < 27 || (MAJOR == 27 && MINOR < 1) )); then
-            echo "::error::Xcode 27.1 or newer required, found $VERSION"
-            exit 1
-          fi
 
       - name: Checkout Repo for syncing
         if: |
