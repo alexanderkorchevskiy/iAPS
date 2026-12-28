@@ -96,15 +96,15 @@ jobs:
           echo "Available Xcode versions:"
           ls -d /Applications/Xcode*.app
 
-          # Select the latest Xcode 27.x version
-          XCODE=$( { for app in /Applications/Xcode_27.[0-9]*.app; do readlink -f "$app"; done; } \
-          | grep -viE 'beta|Release_Candidate' | sort -uV | tail -1 || true )
-          
-          if [ -z "$XCODE" ]; then
-            echo "::error::No stable Xcode 27.x found on this runner"
-            exit 1
-          fi
-          sudo xcode-select --switch "$XCODE/Contents/Developer"
+          # Use the installed Xcode
+    XCODE="/Applications/Xcode.app"
+
+    if [ ! -d "$XCODE" ]; then
+      echo "::error::Xcode.app not found"
+      exit 1
+    fi
+
+    sudo xcode-select --switch "$XCODE/Contents/Developer"
 
           echo "Active Xcode:"
           xcodebuild -version
