@@ -11,7 +11,7 @@ jobs:
 
   identifiers:
     needs: validate
-    runs-on: xcode-27
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       
       # Checks-out the repo
